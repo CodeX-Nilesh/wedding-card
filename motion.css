@@ -1,0 +1,392 @@
+:root {
+    --soft-ease: cubic-bezier(.23, .67, .31, 1);
+}
+
+.film[data-state="closed"] .open-monogram {
+    animation: monogram-breathe 5s ease-in-out infinite;
+}
+
+.film[data-state="open"] .film-title>* {
+    animation: cover-lettering 1.35s var(--soft-ease) both;
+}
+
+.film[data-state="open"] .film-title h1 {
+    animation-delay: .25s;
+}
+
+.film[data-state="open"] .film-title .getting-married {
+    animation-delay: .5s;
+}
+
+.film[data-state="open"] .scroll {
+    animation: cover-lettering 1.1s .8s both;
+}
+
+.film[data-state="open"] .scroll span {
+    display: inline-block;
+    animation: scroll-nudge 3.4s 1.2s ease-in-out infinite;
+}
+
+@keyframes monogram-breathe {
+    50% {
+        transform: scale(1.06);
+        text-shadow: 0 0 .9rem #fff6df;
+    }
+}
+
+@keyframes cover-lettering {
+    from {
+        opacity: .36;
+        translate: 0 19px;
+    }
+    to {
+        opacity: 1;
+        translate: 0 0;
+    }
+}
+
+@keyframes scroll-nudge {
+    50% {
+        transform: translateY(4px);
+    }
+}
+
+.petal-field {
+    position: fixed;
+    inset: 0 max(0px, calc((100% - 34rem) / 2));
+    height: 100svh;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 4;
+    visibility: hidden;
+}
+
+.invitation-open .petal-field {
+    visibility: visible;
+}
+
+.petal-field i {
+    position: absolute;
+    top: -22px;
+    left: var(--left);
+    width: var(--size);
+    height: calc(var(--size) * 1.26);
+    border-radius: 75% 19% 69% 22%;
+    background: radial-gradient(ellipse at 24% 26%, #ffebe2 4%, #dfa49c 52%, #a95d66 100%);
+    box-shadow: inset -1px -1px 2px #95575447;
+    opacity: 0;
+    animation: petal-fall var(--period) var(--phase) linear infinite paused;
+}
+
+.petal-field i:nth-child(3n) {
+    background: radial-gradient(ellipse at 34% 30%, #fff7ea 10%, #efd6ad 60%, #b48359);
+}
+
+.invitation-open .petal-field i {
+    animation-play-state: running;
+}
+
+@keyframes petal-fall {
+    0% {
+        opacity: 0;
+        transform: translate(0, 0) rotate(-24deg) scaleX(.72);
+    }
+    15% {
+        opacity: .65;
+    }
+    40% {
+        transform: translate(var(--drift), 39svh) rotate(47deg) scaleX(1);
+    }
+    73% {
+        opacity: .55;
+        transform: translate(calc(var(--drift) * -.25), 73svh) rotate(120deg) scaleX(.58);
+    }
+    100% {
+        opacity: 0;
+        transform: translate(var(--drift), calc(100svh + 24px)) rotate(202deg) scaleX(.94);
+    }
+}
+
+.fountain-glow {
+    position: absolute;
+    left: 32%;
+    bottom: 11.2%;
+    width: 36%;
+    height: 4.4%;
+    pointer-events: none;
+    visibility: hidden;
+}
+
+.film[data-state="open"] .fountain-glow {
+    visibility: visible;
+}
+
+.fountain-glow i {
+    position: absolute;
+    inset: 15% 10%;
+    border: 1px solid #fff9e7bd;
+    border-radius: 50%;
+    box-shadow: 0 0 4px #fff9e787;
+    opacity: 0;
+    animation: fountain-ripple 5.7s ease-out infinite paused;
+}
+
+.fountain-glow i:nth-child(2) {
+    animation-delay: -1.9s;
+}
+
+.fountain-glow i:nth-child(3) {
+    animation-delay: -3.8s;
+}
+
+.film.in-view .fountain-glow i {
+    animation-play-state: running;
+}
+
+@keyframes fountain-ripple {
+    0% {
+        opacity: 0;
+        transform: scale(.35);
+    }
+    24% {
+        opacity: .68;
+    }
+    100% {
+        opacity: 0;
+        transform: scale(1.28);
+    }
+}
+
+.jhumars img {
+    animation-duration: 6.8s;
+    animation-name: gentle-sway;
+}
+
+@keyframes gentle-sway {
+    from {
+        transform: rotate(-3deg);
+    }
+    to {
+        transform: rotate(3deg);
+    }
+}
+
+.blessing:not(.in-view) .jhumars img {
+    animation-play-state: paused;
+}
+
+.revealing {
+    animation: scroll-reveal .72s var(--stagger, 0ms) var(--soft-ease) both;
+}
+
+.revealing:is(button, a, input, textarea, label) {
+    animation-name: control-reveal;
+}
+
+.revealing:is(button, a, input, textarea, label):focus-within {
+    animation: none;
+}
+
+.reveal-ready [data-reveal]:not(.revealing) {
+    opacity: 0;
+    transform: translateY(14px);
+}
+
+.reveal-ready [data-reveal="write"]:not(.revealing) {
+    opacity: .25;
+    transform: none;
+    clip-path: inset(-22% 100% -22% -4%);
+}
+
+.reveal-ready [data-reveal="unfurl"]:not(.revealing) {
+    opacity: 0;
+    transform: scaleX(.18);
+}
+
+[data-reveal="write"].revealing {
+    animation: write-stroke .9s var(--stagger, 0ms) cubic-bezier(.45, .05, .25, 1) both;
+}
+
+[data-reveal="unfurl"].revealing {
+    animation: unfurl .85s var(--stagger, 0ms) cubic-bezier(.3, .7, .2, 1) both;
+}
+
+@keyframes scroll-reveal {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes control-reveal {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.event img.revealing {
+    animation-name: illustration-reveal;
+    animation-duration: .85s;
+}
+
+@keyframes illustration-reveal {
+    from {
+        opacity: 0;
+        transform: translate(-12px, 10px) scale(.94);
+    }
+    to {
+        opacity: 1;
+        transform: translate(0, 0) scale(1);
+    }
+}
+
+.scratch-art::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(112deg, transparent 36%, #fff5dab8 49%, #fff5da18 60%, transparent 64%);
+    transform: translateX(-100%);
+    animation: foil-light 7.5s .8s ease-in-out infinite paused;
+}
+
+.save-date.in-view .scratch-art::after {
+    animation-play-state: running;
+}
+
+.scratch-art.scratching::after,
+.scratch-art.date-revealed::after {
+    display: none;
+}
+
+@keyframes foil-light {
+    45%,
+    100% {
+        transform: translateX(100%);
+    }
+}
+
+.date-revealed .scratch-date {
+    animation: date-reveal 1.2s var(--soft-ease) both;
+}
+
+@keyframes date-reveal {
+    from {
+        opacity: .54;
+        transform: scale(.945);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.action,
+.round,
+.thumbs button,
+.film-control {
+    transition: transform .2s ease;
+}
+
+.action:active,
+.round:active,
+.thumbs button:active {
+    transform: scale(.975);
+}
+
+dialog[open] :is(h2, label, textarea, button),
+.status:not(:empty) {
+    animation: control-reveal .9s ease-out both;
+}
+
+dialog[open] :is(label, textarea) {
+    animation-delay: .11s;
+}
+
+dialog[open] button {
+    animation-delay: .16s;
+}
+
+#butterfly .wing-left,
+#butterfly .wing-right {
+    animation-duration: .46s;
+}
+
+#butterfly {
+    animation-name: blessing-flight;
+    animation-duration: 5.5s;
+}
+
+@keyframes blessing-flight {
+    0% {
+        opacity: 0;
+        transform: translate(0, 1rem) rotate(-8deg) scale(.76);
+    }
+    15% {
+        opacity: 1;
+    }
+    35% {
+        transform: translate(31px, -25svh) rotate(10deg) scale(1);
+    }
+    67% {
+        transform: translate(-28px, -51svh) rotate(-10deg) scale(.9);
+    }
+    87% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+        transform: translate(24px, -91svh) rotate(6deg) scale(.76);
+    }
+}
+
+.motion-toggle {
+    position: fixed;
+    z-index: 5;
+    top: max(.7rem, env(safe-area-inset-top));
+    right: max(.7rem, env(safe-area-inset-right), calc((100% - 34rem) / 2 + .7rem));
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid #a6885e;
+    border-radius: 50%;
+    background: #fff5e9ef;
+    box-shadow: 0 3px 9px #50473530;
+    color: #535941;
+    font: 650 .85rem/1 system-ui, sans-serif;
+}
+
+.backgrounded :is(.petal-field i, .jhumars img, .fountain-glow i, .film .scroll span),
+.backgrounded .scratch-art::after {
+    animation-play-state: paused !important;
+}
+
+.motion-paused {
+    scroll-behavior: auto;
+}
+
+.motion-paused :is(.invitation *, dialog *, #butterfly),
+.motion-paused .invitation *::after {
+    animation: none !important;
+    transition: none !important;
+}
+
+.motion-paused [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+}
+
+.motion-paused :is(.fountain-glow, .petal-field, .motes),
+.motion-paused .scratch-art::after {
+    display: none;
+}

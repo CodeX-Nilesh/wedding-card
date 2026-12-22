@@ -1,0 +1,785 @@
+/* Vihaan & Anaya â€” revision of 6 Dec 2026, loaded after the pack's own sheets.
+   Cover Ganesha, centred scroll cue, element-by-element scroll reveals, living event art,
+   a smaller countdown plaque, smoother gallery, and the farewell ending on the fountain garden. */
+
+:root {
+    --lux: cubic-bezier(.16, .84, .24, 1);
+    --spring: cubic-bezier(.34, 1.56, .64, 1)
+}
+
+/* ---------- Cover ---------- */
+
+.film-title {
+    inset: 13.4% 7% auto
+}
+
+.cover-ganesha {
+    position: relative;
+    width: clamp(44px, 13.5cqw, 64px);
+    aspect-ratio: 1414/1680;
+    margin: 0 auto clamp(.4rem, 1.5svh, .75rem);
+    isolation: isolate
+}
+
+.cover-ganesha svg {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible
+}
+
+.cover-ganesha::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -38% -60%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, #fff8e6 0%, #fcecc8b8 42%, #f7deae3d 70%, transparent 100%);
+    opacity: 0
+}
+
+.cover-ganesha .g-line {
+    fill: none;
+    stroke: #a7823f;
+    stroke-width: 16;
+    stroke-linejoin: round;
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 1
+}
+
+.cover-ganesha .g-fill,
+.cover-ganesha .g-shine {
+    opacity: 0
+}
+
+.film[data-state="open"] .cover-ganesha {
+    animation: g-arrive 1.3s .05s cubic-bezier(.2, .8, .3, 1.15) both
+}
+
+.film[data-state="open"] .cover-ganesha::before {
+    animation: g-aura-in 1.6s .2s ease-out forwards, g-aura 4.8s 1.8s ease-in-out infinite
+}
+
+.film[data-state="open"] .cover-ganesha .g-line {
+    animation: g-draw 1.9s .15s cubic-bezier(.45, .05, .3, 1) forwards
+}
+
+.film[data-state="open"] .cover-ganesha .g-fill {
+    animation: g-fill 1.1s 1.05s ease forwards
+}
+
+.film[data-state="open"] .cover-ganesha .g-shine {
+    animation: g-fill .6s 2.2s ease forwards
+}
+
+@keyframes g-arrive {
+    from {
+        opacity: 0;
+        transform: translateY(-10px) scale(.72)
+    }
+    to {
+        opacity: 1;
+        transform: none
+    }
+}
+
+@keyframes g-draw {
+    to {
+        stroke-dashoffset: 0
+    }
+}
+
+@keyframes g-fill {
+    to {
+        opacity: 1
+    }
+}
+
+@keyframes g-aura-in {
+    to {
+        opacity: 1
+    }
+}
+
+@keyframes g-aura {
+    0%,
+    100% {
+        transform: scale(.94);
+        opacity: .75
+    }
+    50% {
+        transform: scale(1.08);
+        opacity: 1
+    }
+}
+
+.film:not(.in-view) .cover-ganesha::before {
+    animation-play-state: paused
+}
+
+/* the scroll cue and the skip button sit exactly on the centre line */
+
+.film #skip,
+.film .scroll {
+    left: 0;
+    right: 0;
+    margin-inline: auto;
+    width: max-content;
+    transform: none
+}
+
+/* ---------- Scroll reveals (motion.js marks each element with data-reveal) ---------- */
+
+.reveal-ready [data-reveal]:not(.revealing) {
+    opacity: 0;
+    transform: none;
+    clip-path: none;
+    filter: none
+}
+
+.reveal-ready [data-reveal="rise"]:not(.revealing) {
+    transform: translateY(22px)
+}
+
+.reveal-ready [data-reveal="blur"]:not(.revealing) {
+    transform: translateY(14px);
+    filter: blur(6px)
+}
+
+.reveal-ready [data-reveal="write"]:not(.revealing) {
+    opacity: 0
+}
+
+.reveal-ready [data-reveal="glow"]:not(.revealing) {
+    transform: scale(.9);
+    filter: blur(4px)
+}
+
+.reveal-ready [data-reveal="unfurl"]:not(.revealing) {
+    transform: scaleX(.1)
+}
+
+.reveal-ready [data-reveal="bloom"]:not(.revealing) {
+    transform: scale(.2) rotate(-30deg)
+}
+
+.reveal-ready [data-reveal="pop"]:not(.revealing) {
+    transform: scale(.7)
+}
+
+.reveal-ready [data-reveal="zoom"]:not(.revealing) {
+    transform: translateY(36px) scale(.92)
+}
+
+.reveal-ready [data-reveal="frame"]:not(.revealing) {
+    transform: translateY(30px) scale(.965)
+}
+
+.reveal-ready [data-reveal="flip"]:not(.revealing) {
+    transform: perspective(420px) rotateX(-80deg)
+}
+
+.reveal-ready [data-reveal="art"]:not(.revealing) {
+    transform: translateY(-34px) scale(.55)
+}
+
+.reveal-ready [data-reveal="drop"]:not(.revealing) {
+    transform: translateY(-55%)
+}
+
+.reveal-ready [data-reveal="dawn"]:not(.revealing) {
+    opacity: .15;
+    filter: brightness(1.25) saturate(.55) blur(3px)
+}
+
+/* Only "from" frames: every element settles back to its own resting style. */
+
+[data-reveal].revealing {
+    animation: rv-rise .95s var(--stagger, 0ms) var(--lux) both
+}
+
+[data-reveal="blur"].revealing {
+    animation: rv-blur 1.15s var(--stagger, 0ms) var(--lux) both
+}
+
+[data-reveal="write"].revealing {
+    animation: rv-write 1.6s var(--stagger, 0ms) cubic-bezier(.5, .08, .24, 1) both
+}
+
+[data-reveal="track"].revealing {
+    animation: rv-track 1.25s var(--stagger, 0ms) var(--lux) both
+}
+
+[data-reveal="glow"].revealing {
+    animation: rv-glow 1.9s var(--stagger, 0ms) ease-out both
+}
+
+[data-reveal="unfurl"].revealing {
+    animation: rv-unfurl 1.15s var(--stagger, 0ms) var(--lux) both
+}
+
+[data-reveal="bloom"].revealing {
+    animation: rv-bloom 1s var(--stagger, 0ms) var(--spring) both
+}
+
+[data-reveal="pop"].revealing {
+    animation: rv-pop .85s var(--stagger, 0ms) var(--spring) both
+}
+
+[data-reveal="zoom"].revealing {
+    animation: rv-zoom 1.15s var(--stagger, 0ms) var(--lux) both
+}
+
+[data-reveal="frame"].revealing {
+    animation: rv-frame 1.15s var(--stagger, 0ms) var(--lux) both
+}
+
+[data-reveal="flip"].revealing {
+    animation: rv-flip .95s calc(var(--stagger, 0ms) + 260ms) var(--spring) both
+}
+
+[data-reveal="drop"].revealing {
+    animation: rv-drop 1.7s var(--stagger, 0ms) cubic-bezier(.3, 1.35, .5, 1) both
+}
+
+[data-reveal="dawn"].revealing {
+    animation: rv-dawn 2.3s var(--stagger, 0ms) ease-out both
+}
+
+@keyframes rv-rise {
+    from {
+        opacity: 0;
+        transform: translateY(22px)
+    }
+}
+
+@keyframes rv-blur {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+        filter: blur(6px)
+    }
+}
+
+@keyframes rv-write {
+    from {
+        opacity: .12;
+        clip-path: inset(-25% 100% -25% -6%)
+    }
+    30% {
+        opacity: 1
+    }
+    to {
+        clip-path: inset(-25% -6% -25% -6%)
+    }
+}
+
+@keyframes rv-track {
+    from {
+        opacity: 0;
+        letter-spacing: .62em
+    }
+}
+
+@keyframes rv-glow {
+    0% {
+        opacity: 0;
+        transform: scale(.9);
+        filter: blur(4px)
+    }
+    55% {
+        opacity: 1;
+        transform: scale(1.04);
+        filter: blur(0);
+        text-shadow: 0 0 14px #f1cf86, 0 0 30px #f6dfa8
+    }
+}
+
+@keyframes rv-unfurl {
+    from {
+        opacity: 0;
+        transform: scaleX(.1)
+    }
+}
+
+@keyframes rv-bloom {
+    from {
+        opacity: 0;
+        transform: scale(.2) rotate(-30deg)
+    }
+}
+
+@keyframes rv-pop {
+    from {
+        opacity: 0;
+        transform: scale(.7)
+    }
+}
+
+@keyframes rv-zoom {
+    from {
+        opacity: 0;
+        transform: translateY(36px) scale(.92)
+    }
+}
+
+@keyframes rv-frame {
+    from {
+        opacity: 0;
+        transform: translateY(30px) scale(.965)
+    }
+}
+
+@keyframes rv-flip {
+    from {
+        opacity: 0;
+        transform: perspective(420px) rotateX(-80deg)
+    }
+}
+
+@keyframes rv-drop {
+    from {
+        opacity: 0;
+        transform: translateY(-55%)
+    }
+}
+
+@keyframes rv-dawn {
+    from {
+        opacity: .15;
+        filter: brightness(1.25) saturate(.55) blur(3px)
+    }
+}
+
+.revealing:is(button, a, input, textarea, label):focus-within {
+    animation: none
+}
+
+/* A slow light passes over the hand-lettered names and titles, like gold leaf catching the sun. */
+
+:is(.blessing-card .family-name, .event h3, .functions > h2, .countdown > h2, .gallery > h2, .rsvp > h2, .thanks-copy > h2).ink-mark::after {
+    content: "";
+    display: block;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    -webkit-mask: var(--ink-url) center/100% 100% no-repeat;
+    mask: var(--ink-url) center/100% 100% no-repeat;
+    background: linear-gradient(100deg, transparent 40%, #fff7dcf2 48%, #ffe9b8a6 52%, transparent 60%) 100% 0/300% 100% no-repeat;
+    animation: ink-sheen 6.5s 1.8s ease-in-out infinite
+}
+
+@keyframes ink-sheen {
+    0% {
+        background-position: 100% 0
+    }
+    42%,
+    100% {
+        background-position: 0 0
+    }
+}
+
+.blessing-card .invocation {
+    animation: invocation-glow 5s 2s ease-in-out infinite
+}
+
+@keyframes invocation-glow {
+    0%,
+    100% {
+        text-shadow: 0 0 0 transparent
+    }
+    50% {
+        text-shadow: 0 0 12px #f3d698, 0 0 2px #fff4d6
+    }
+}
+
+.blessing-card .invocation.revealing {
+    animation: rv-glow 1.9s var(--stagger, 0ms) ease-out both, invocation-glow 5s 2.2s ease-in-out infinite
+}
+
+.blessing:not(.in-view) .invocation,
+:is(.blessing, .functions, .countdown, .gallery, .rsvp, .farewell, .event):not(.in-view) .ink-mark::after {
+    animation-play-state: paused
+}
+
+/* ---------- Celebrations: the ceremony art lives ---------- */
+
+.event .art-stage {
+    position: relative;
+    z-index: 1;
+    width: 46cqw;
+    max-width: 15.6rem;
+    aspect-ratio: 1;
+    margin: -1cqw auto 0;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation
+}
+
+.event .art-stage .event-art {
+    position: absolute;
+    inset: 7%;
+    width: 86%;
+    height: 86%;
+    max-width: none;
+    margin: 0;
+    aspect-ratio: auto;
+    object-fit: contain;
+    filter: drop-shadow(0 7px 9px #8453342e);
+    transform-origin: 50% 88%
+}
+
+.art-halo {
+    position: absolute;
+    inset: 3%;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff8e8 0%, #fbe8c2cc 34%, #f4d7a15c 56%, transparent 70%);
+    animation: halo-breathe 4.2s ease-in-out infinite
+}
+
+.art-rays {
+    position: absolute;
+    inset: -8%;
+    border-radius: 50%;
+    opacity: .7;
+    background: repeating-conic-gradient(from 0deg, #e6c27f61 0deg 4deg, transparent 4deg 15deg);
+    -webkit-mask: radial-gradient(circle, #000 24%, transparent 67%);
+    mask: radial-gradient(circle, #000 24%, transparent 67%);
+    animation: rays-turn 32s linear infinite
+}
+
+.art-sheen {
+    position: absolute;
+    inset: 7%;
+    pointer-events: none;
+    -webkit-mask: var(--art) center/contain no-repeat;
+    mask: var(--art) center/contain no-repeat;
+    background: linear-gradient(115deg, transparent 40%, #fffbeee0 49%, #fff3d088 53%, transparent 61%) 100% 0/300% 100% no-repeat;
+    animation: art-sheen 4.8s 1.6s ease-in-out infinite;
+    transform-origin: 50% 88%
+}
+
+.art-sparks {
+    position: absolute;
+    inset: 0;
+    pointer-events: none
+}
+
+.art-sparks i {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: var(--s, 11px);
+    aspect-ratio: 1;
+    opacity: 0;
+    background: radial-gradient(circle, #fffdf2 0 16%, #f4d68c 42%, #c99a45 72%);
+    clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+    animation: spark 3s var(--d) ease-in-out infinite
+}
+
+.art-sparks i:nth-child(1) {
+    --x: 6%;
+    --y: 30%;
+    --d: .1s;
+    --s: 12px
+}
+
+.art-sparks i:nth-child(2) {
+    --x: 86%;
+    --y: 18%;
+    --d: .9s;
+    --s: 10px
+}
+
+.art-sparks i:nth-child(3) {
+    --x: 90%;
+    --y: 62%;
+    --d: 1.7s;
+    --s: 13px
+}
+
+.art-sparks i:nth-child(4) {
+    --x: 14%;
+    --y: 76%;
+    --d: 2.3s;
+    --s: 9px
+}
+
+.art-sparks i:nth-child(5) {
+    --x: 48%;
+    --y: 1%;
+    --d: 1.3s;
+    --s: 11px
+}
+
+.art-sparks i:nth-child(6) {
+    --x: 24%;
+    --y: 6%;
+    --d: 2.7s;
+    --s: 8px
+}
+
+.art-sparks i:nth-child(7) {
+    --x: 72%;
+    --y: 88%;
+    --d: .5s;
+    --s: 9px
+}
+
+/* landing, then a slow float with a gentle sway (translate/rotate, independent of the landing transform) */
+
+.event .art-stage.revealing {
+    animation: rv-art 1.5s var(--stagger, 0ms) cubic-bezier(.2, .9, .25, 1) both, art-float 4.6s calc(var(--stagger, 0ms) + 1.5s) ease-in-out infinite alternate
+}
+
+@keyframes rv-art {
+    0% {
+        opacity: 0;
+        transform: translateY(-34px) scale(.55) rotate(-10deg)
+    }
+    55% {
+        opacity: 1;
+        transform: translateY(6px) scale(1.07) rotate(3deg)
+    }
+    78% {
+        transform: translateY(-3px) scale(.98) rotate(-1deg)
+    }
+}
+
+@keyframes art-float {
+    0% {
+        translate: 0 0;
+        rotate: -1.6deg
+    }
+    100% {
+        translate: 0 -8px;
+        rotate: 1.6deg
+    }
+}
+
+@keyframes halo-breathe {
+    0%,
+    100% {
+        transform: scale(.9);
+        opacity: .75
+    }
+    50% {
+        transform: scale(1.07);
+        opacity: 1
+    }
+}
+
+@keyframes rays-turn {
+    to {
+        transform: rotate(360deg)
+    }
+}
+
+@keyframes art-sheen {
+    0% {
+        background-position: 100% 0
+    }
+    45%,
+    100% {
+        background-position: 0 0
+    }
+}
+
+@keyframes spark {
+    0%,
+    100% {
+        opacity: 0;
+        transform: scale(.2) rotate(0)
+    }
+    40% {
+        opacity: 1;
+        transform: scale(1) rotate(45deg)
+    }
+    70% {
+        opacity: 0;
+        transform: scale(.35) rotate(90deg)
+    }
+}
+
+/* a tap makes it dance */
+
+.art-stage.tapped .event-art,
+.art-stage.tapped .art-sheen {
+    animation: art-jig .8s var(--spring)
+}
+
+.art-stage.tapped .art-halo {
+    animation: halo-flash .8s ease-out
+}
+
+.art-stage.tapped .art-sparks i {
+    animation: spark .9s calc(var(--d) * .12) ease-out
+}
+
+@keyframes art-jig {
+    0% {
+        transform: none
+    }
+    25% {
+        transform: scale(1.1) rotate(-6deg)
+    }
+    50% {
+        transform: scale(.96) rotate(4deg)
+    }
+    75% {
+        transform: scale(1.03) rotate(-2deg)
+    }
+}
+
+@keyframes halo-flash {
+    0% {
+        transform: scale(.9);
+        opacity: 1
+    }
+    40% {
+        transform: scale(1.25);
+        opacity: 1
+    }
+    100% {
+        transform: scale(.9);
+        opacity: .8
+    }
+}
+
+.event:not(.in-view) :is(.art-stage, .art-halo, .art-rays, .art-sheen, .art-sparks i) {
+    animation-play-state: paused
+}
+
+/* ---------- Countdown: a smaller plaque, centred ---------- */
+
+.countdown .clock {
+    width: 84%;
+    margin: 2.5cqw auto 0
+}
+
+.countdown .clock b {
+    font-size: clamp(1.12rem, 5.6cqw, 1.82rem)
+}
+
+.countdown .clock small {
+    font-size: clamp(.44rem, 1.74cqw, .64rem)
+}
+
+/* ---------- Gallery: the transition is driven from invitation.js ---------- */
+
+.photo-bleed {
+    animation: none;
+    will-change: clip-path, transform, opacity
+}
+
+#photo-dots .selected::after {
+    animation: album-progress var(--slide, 5000ms) linear forwards
+}
+
+/* ---------- Farewell: blessing above, the fountain garden flush with the bottom ---------- */
+
+.thanks-copy {
+    padding-bottom: 0
+}
+
+.thanks-path {
+    position: relative;
+    z-index: 2;
+    margin-top: 0;
+    padding: 6cqw 1rem 0;
+    gap: .6rem
+}
+
+.garden-panorama {
+    margin-top: -10cqw;
+    height: 122cqw;
+    background: url("assets/decor/garden-path.webp") center bottom/cover no-repeat;
+    -webkit-mask-image: linear-gradient(transparent, #000 19%);
+    mask-image: linear-gradient(transparent, #000 19%)
+}
+
+.site-credit {
+    position: absolute;
+    z-index: 3;
+    left: 0;
+    right: 0;
+    bottom: max(1.05rem, env(safe-area-inset-bottom));
+    margin: 0;
+    text-align: center;
+    pointer-events: none
+}
+
+.site-credit a {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: .32em;
+    min-height: 40px;
+    padding: .4rem 1.05rem;
+    border-radius: 2rem;
+    background: #fff8ecdb;
+    border: 1px solid #d8be96;
+    box-shadow: 0 3px 12px #6f553526;
+    color: #6a5542;
+    font: 400 .66rem/1.2 Georgia, serif;
+    letter-spacing: .17em;
+    text-transform: uppercase;
+    text-decoration: none;
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px)
+}
+
+.reveal-ready .farewell:not(.in-view) .site-credit {
+    opacity: 0
+}
+
+.reveal-ready .farewell.in-view .site-credit {
+    animation: rv-rise 1.2s .9s var(--lux) both
+}
+
+.site-credit b {
+    font-weight: 700;
+    color: #7b465a;
+    letter-spacing: .14em
+}
+
+.site-credit a:active {
+    transform: scale(.97)
+}
+
+/* the music button gently asks for a tap if a phone refused to start the song on its own */
+
+#sound.nudge {
+    animation: sound-nudge 1.6s ease-in-out infinite
+}
+
+@keyframes sound-nudge {
+    0%,
+    100% {
+        box-shadow: 0 3px 11px #765f3a30
+    }
+    50% {
+        box-shadow: 0 0 0 7px #c9a86a55, 0 3px 11px #765f3a30
+    }
+}
+
+.motion-paused .cover-ganesha .g-fill,
+.motion-paused .cover-ganesha .g-shine {
+    opacity: 1
+}
+
+.motion-paused .cover-ganesha .g-line {
+    stroke-dashoffset: 0
+}
+
+@media (prefers-reduced-motion:reduce) {
+    .art-rays,
+    .art-sparks,
+    .art-sheen {
+        display: none
+    }
+    .event .art-stage.revealing {
+        animation: rv-rise .6s both
+    }
+}
