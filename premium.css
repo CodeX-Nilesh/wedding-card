@@ -1,4 +1,4 @@
-/* Vihaan & Anaya â€” revision of 6 Dec 2026, loaded after the pack's own sheets.
+/* Sweta & Vinay — loaded after the pack's own sheets.
    Cover Ganesha, centred scroll cue, element-by-element scroll reveals, living event art,
    a smaller countdown plaque, smoother gallery, and the farewell ending on the fountain garden. */
 
@@ -680,7 +680,7 @@
 /* ---------- Farewell: blessing above, the fountain garden flush with the bottom ---------- */
 
 .thanks-copy {
-    padding-bottom: 0
+    padding-bottom: max(3.5rem, 12cqw)
 }
 
 .thanks-path {
@@ -782,4 +782,100 @@
     .event .art-stage.revealing {
         animation: rv-rise .6s both
     }
+}
+
+/* ---------- Bottom-left Auto-Scroll toggle (ON / OFF) ---------- */
+
+#auto-scroll-toggle {
+    position: fixed;
+    z-index: 7;
+    left: max(.65rem, env(safe-area-inset-left), calc((100% - 34rem)/2 + .65rem));
+    right: auto;
+    bottom: max(.75rem, env(safe-area-inset-bottom));
+    display: inline-flex;
+    align-items: center;
+    gap: .42rem;
+    min-height: 40px;
+    padding: .42rem .82rem;
+    border-radius: 999px;
+    border: 1px solid #cab998;
+    background: #fff8e9f2;
+    color: #4d563b;
+    box-shadow: 0 3px 12px #765f3a2e;
+    font: 600 .62rem/1 Georgia, serif;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+    transition: background-color .2s ease, border-color .2s ease, color .2s ease, transform .2s ease
+}
+
+#auto-scroll-toggle .auto-scroll-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #b5a283;
+    flex-shrink: 0;
+    transition: background-color .2s ease, box-shadow .2s ease
+}
+
+#auto-scroll-toggle b {
+    font-weight: 700
+}
+
+#auto-scroll-toggle.is-on {
+    background: #536346f2;
+    border-color: #3f4d35;
+    color: #fff9ed
+}
+
+#auto-scroll-toggle.is-on .auto-scroll-dot {
+    background: #d8efaa;
+    box-shadow: 0 0 0 3px rgba(216, 239, 170, .35)
+}
+
+#auto-scroll-toggle:active {
+    transform: scale(.96)
+}
+
+#auto-scroll-toggle:focus-visible {
+    outline: 2px solid #536346;
+    outline-offset: 2px
+}
+
+/* ---------- Event cards: remove extra vertical whitespace between art and details ---------- */
+
+.event,
+.event + .event {
+    min-height: auto;
+    justify-content: flex-start;
+    gap: 1.8cqw;
+    padding: 10cqw 6.5cqw 9cqw
+}
+
+.event .art-stage {
+    margin: 0 auto
+}
+
+.event .event-info time {
+    margin: 0 auto 2.8cqw
+}
+
+.event .event-info p {
+    margin: 2.6cqw auto
+}
+
+.event .event-info .event-address {
+    margin-top: -1.2cqw
+}
+
+.event .event-info .map {
+    margin-top: 1.2cqw
+}
+
+.event:not(:has(.art-stage)) {
+    min-height: auto;
+    padding-top: 18cqw;
+    padding-bottom: 12cqw
 }

@@ -4,7 +4,7 @@ const settings = invitationConfig;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const motionIsOff = () => document.documentElement.classList.contains('motion-paused');
 const find = selector => document.querySelector(selector);
-const couple = settings.firstName + ' & ' + settings.secondName;
+const couple = settings.hashtag || '#ViShComeTrue';
 const zone = settings.timeZone;
 const fullDate = new Intl.DateTimeFormat('en-IN', {
     timeZone: zone,
@@ -47,8 +47,8 @@ const day = new Intl.DateTimeFormat('en-IN', {
     day: 'numeric'
 });
 const wedding = settings.events.find(event => event.id === settings.weddingEvent);
-const weddingTime = Date.parse(wedding ? .start);
-const invitationDate = Date.parse(settings.invitationDate || wedding ? .start);
+const weddingTime = Date.parse(wedding?.start);
+const invitationDate = Date.parse(settings.invitationDate || wedding?.start);
 
 // Google Calendar "add event" link. A start at local midnight with no hours becomes an all-day entry.
 function googleCalendar({
@@ -92,11 +92,13 @@ find('#second-family').textContent = settings.secondFamily;
 find('#cover-first').textContent = settings.firstName;
 find('#cover-second').textContent = settings.secondName;
 find('#cover-names').setAttribute('aria-label', couple);
-find('#hashtag').textContent = settings.farewellFamily;
-find('#reply-by').textContent = settings.rsvpBy ? 'Kindly reply by ' + settings.rsvpBy : '';
+const hashtagNode = find('#hashtag');
+if (hashtagNode) hashtagNode.textContent = settings.farewellFamily;
+const replyByNode = find('#reply-by');
+if (replyByNode) replyByNode.textContent = settings.rsvpBy ? 'Kindly reply by ' + settings.rsvpBy : '';
 
 for (const selector of ['#invitation-venue']) {
-    find(selector).textContent = settings.invitationVenue || [wedding ? .venue, wedding ? .address].filter(Boolean).join(' · ');
+    find(selector).textContent = settings.invitationVenue || [wedding?.venue, wedding?.address].filter(Boolean).join(' · ');
 }
 if (Number.isFinite(invitationDate)) {
     const displayStart = settings.invitationDate || wedding.start;
@@ -118,7 +120,7 @@ if (Number.isFinite(invitationDate)) {
         title: couple + ' · Wedding',
         start: settings.invitationDate || wedding.start,
         hours: settings.calendarHours,
-        location: settings.invitationVenue || [wedding ? .venue, wedding ? .address].filter(Boolean).join(', '),
+        location: settings.invitationVenue || [wedding?.venue, wedding?.address].filter(Boolean).join(', '),
         details: 'The wedding of ' + couple + '.' + (settings.inviteUrl ? '\nInvitation: ' + settings.inviteUrl : '')
     });
 } else {
@@ -128,6 +130,7 @@ if (Number.isFinite(invitationDate)) {
 const film = find('.film');
 const open = find('#open');
 const skip = find('#skip');
+const autoScrollBtn = find('#auto-scroll-toggle');
 const sound = find('#sound');
 const coverTitle = find('#cover-title');
 const inviteBody = find('#invitation-body');
@@ -148,7 +151,7 @@ function fadeVolume(audio, to, ms, done) {
         } catch {}
         if (k >= 1) {
             clearInterval(audio._fade);
-            done ? .();
+            done?.();
         }
     }, 40);
 }
@@ -164,7 +167,7 @@ function startOpeningSound() {
     if (!songWanted) return;
     music.muted = true;
     const primed = music.play();
-    primed ? .then(() => {
+    primed?.then(() => {
             if (!songStarted) {
                 music.pause();
                 try {
@@ -204,6 +207,7 @@ function finishIntro() {
     film.dataset.state = 'open';
     open.hidden = skip.hidden = true;
     sound.hidden = inviteBody.hidden = coverTitle.inert = false;
+    if (autoScrollBtn) autoScrollBtn.hidden = false;
     startSong();
     find('h1').focus({
         preventScroll: true
@@ -218,6 +222,7 @@ function closeIntro() {
     coverTitle.inert = inviteBody.hidden = true;
     open.hidden = open.disabled = false;
     skip.hidden = sound.hidden = true;
+    if (autoScrollBtn) autoScrollBtn.hidden = true;
     film.dispatchEvent(new Event('invitation:closed'));
 }
 async function playIntro() {
@@ -284,19 +289,19 @@ for (const eventName of ['play', 'pause']) music.addEventListener(eventName, () 
     sound.setAttribute('aria-label', sound.title);
 });
 
-const illustrations = new Set(['haldi', 'mehendi', 'sangeet', 'wedding']);
 for (const event of settings.events) {
     const card = element('article', undefined, 'event');
-    if (illustrations.has(event.id)) {
+    if (event.image) {
         const stage = element('div', undefined, 'art-stage');
         stage.setAttribute('aria-hidden', 'true');
-        const src = 'assets/ceremonies/function-' + event.id + '.webp';
+        const src = event.image;
         stage.style.setProperty('--art', 'url("' + src + '")');
         const art = element('img', undefined, 'event-art');
         art.src = src;
         art.alt = '';
         art.width = art.height = 640;
         art.decoding = 'async';
+        art.onerror = () => stage.remove();
         const sparks = element('span', undefined, 'art-sparks');
         for (let k = 0; k < 7; k++) sparks.append(element('i'));
         stage.append(element('span', undefined, 'art-halo'), element('span', undefined, 'art-rays'), art, element('span', undefined, 'art-sheen'), sparks);
@@ -319,9 +324,12 @@ for (const event of settings.events) {
         dateNode.dateTime = event.start;
         dateNode.append(
             element('span', weekday.format(start), 'event-weekday'),
-            element('span', eventDate.format(start), 'event-date'),
-            element('span', time.format(start) + ' onwards', 'event-time')
+            element('span', eventDate.format(start), 'event-date')
         );
+        if (event.showTime !== false) {
+            const formattedTime = event.timeText !== undefined ? event.timeText : time.format(start) + ' onwards';
+            if (formattedTime) dateNode.append(element('span', formattedTime, 'event-time'));
+        }
     } else {
         dateNode.textContent = 'Date to be announced';
     }
@@ -330,8 +338,7 @@ for (const event of settings.events) {
     details.append(dateNode);
     if (event.venue) details.append(element('p', event.venue, 'event-venue'));
     if (event.address) details.append(element('p', event.address, 'event-address'));
-    if (event.dress) details.append(element('p', 'Dress code', 'dress-label'), element('p', event.dress, 'dress'));
-    const address = [event.venue, event.address].filter(Boolean).join(', ');
+    const address = event.mapQuery || [event.venue, event.address].filter(Boolean).join(', ');
     if (address) {
         const map = element('a', 'View on map', 'map');
         map.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(address);
@@ -426,7 +433,7 @@ if (ctx && Number.isFinite(invitationDate)) {
         find('#scratch-date').setAttribute('aria-live', 'polite');
         canvas.parentElement.classList.add('date-revealed');
         if (!motionIsOff()) {
-            canvas.closest('.scratch-card') ? .classList.add('heart-pop');
+            canvas.closest('.scratch-card')?.classList.add('heart-pop');
             spawnHeartBurst();
         }
     }
@@ -452,7 +459,7 @@ if (ctx && Number.isFinite(invitationDate)) {
             const x = (pt.clientX - rect.left) * canvas.width / rect.width;
             const y = (pt.clientY - rect.top) * canvas.height / rect.height;
             ctx.beginPath();
-            ctx.moveTo(previousPoint ? .x ? ? x + .1, previousPoint ? .y ? ? y);
+            ctx.moveTo(previousPoint?.x ?? x + .1, previousPoint?.y ?? y);
             ctx.lineTo(x, y);
             ctx.stroke();
             previousPoint = {
@@ -742,8 +749,8 @@ if (settings.photos.length) {
         photoDialog.showModal();
     });
     enlarged.addEventListener('click', () => enlarged.classList.toggle('is-zoomed'));
-    find('#dialog-prev') ? .addEventListener('click', () => updatePhoto(current - 1));
-    find('#dialog-next') ? .addEventListener('click', () => updatePhoto(current + 1));
+    find('#dialog-prev')?.addEventListener('click', () => updatePhoto(current - 1));
+    find('#dialog-next')?.addEventListener('click', () => updatePhoto(current + 1));
     photoDialog.addEventListener('keydown', e => {
         if (e.key === 'ArrowLeft') updatePhoto(current - 1);
         else if (e.key === 'ArrowRight') updatePhoto(current + 1);
@@ -767,70 +774,71 @@ const fewer = find('#fewer');
 const more = find('#more');
 const formStatus = find('#form-status');
 const copyBox = find('#rsvp-copy');
-party.max = settings.maxGuests;
+if (form && party && guestCount && fewer && more && formStatus && copyBox) {
+    party.max = settings.maxGuests;
 
-
-function updateRsvp() {
-    const declining = form.elements.response.value === 'decline';
-    guestCount.hidden = party.disabled = declining;
-    fewer.disabled = Number(party.value) <= 1;
-    more.disabled = Number(party.value) >= Number(party.max);
-    formStatus.textContent = '';
-    copyBox.hidden = true;
-    form.elements.guest.setCustomValidity('');
-}
-fewer.addEventListener('click', () => {
-    party.stepDown();
-    updateRsvp();
-});
-more.addEventListener('click', () => {
-    party.stepUp();
-    updateRsvp();
-});
-form.addEventListener('input', updateRsvp);
-updateRsvp();
-
-form.addEventListener('submit', async event => {
-    event.preventDefault();
-    const data = new FormData(form);
-    const name = data.get('guest').trim();
-    if (!name) {
-        form.elements.guest.setCustomValidity('Please enter your name.');
-        form.elements.guest.reportValidity();
-        return;
+    function updateRsvp() {
+        const declining = form.elements.response.value === 'decline';
+        guestCount.hidden = party.disabled = declining;
+        fewer.disabled = Number(party.value) <= 1;
+        more.disabled = Number(party.value) >= Number(party.max);
+        formStatus.textContent = '';
+        copyBox.hidden = true;
+        form.elements.guest.setCustomValidity('');
     }
-    const accepted = data.get('response') === 'accept';
-    const lines = [couple + ' · Wedding RSVP', name + (accepted ? ' joyfully accepts.' : ' regrets they cannot attend.')];
-    if (accepted) lines.push('Guests: ' + data.get('party'));
-    if (data.get('phone').trim()) lines.push('Phone: ' + data.get('phone').trim());
-    if (data.get('message').trim()) lines.push(data.get('message').trim());
-    const message = lines.join('\n');
-    if (host) {
-        goToWhatsApp(message);
-        return;
-    }
-    if (navigator.share && !host) {
-        try {
-            await navigator.share({
-                title: couple + ' · RSVP',
-                text: message
-            });
-            formStatus.textContent = 'RSVP shared using your chosen app.';
+    fewer.addEventListener('click', () => {
+        party.stepDown();
+        updateRsvp();
+    });
+    more.addEventListener('click', () => {
+        party.stepUp();
+        updateRsvp();
+    });
+    form.addEventListener('input', updateRsvp);
+    updateRsvp();
+
+    form.addEventListener('submit', async event => {
+        event.preventDefault();
+        const data = new FormData(form);
+        const name = data.get('guest').trim();
+        if (!name) {
+            form.elements.guest.setCustomValidity('Please enter your name.');
+            form.elements.guest.reportValidity();
             return;
-        } catch (error) {
-            if (error.name === 'AbortError') return;
         }
-    }
-    try {
-        await navigator.clipboard.writeText(message);
-        formStatus.textContent = 'RSVP copied. Paste it into a message to the couple.';
-    } catch {
-        copyBox.hidden = false;
-        copyBox.value = message;
-        copyBox.select();
-        formStatus.textContent = 'Select and copy your RSVP below, then send it to the couple.';
-    }
-});
+        const accepted = data.get('response') === 'accept';
+        const lines = [couple + ' · Wedding RSVP', name + (accepted ? ' joyfully accepts.' : ' regrets they cannot attend.')];
+        if (accepted) lines.push('Guests: ' + data.get('party'));
+        if (data.get('phone').trim()) lines.push('Phone: ' + data.get('phone').trim());
+        if (data.get('message').trim()) lines.push(data.get('message').trim());
+        const message = lines.join('\n');
+        if (host) {
+            goToWhatsApp(message);
+            return;
+        }
+        if (navigator.share && !host) {
+            try {
+                await navigator.share({
+                    title: couple + ' · RSVP',
+                    text: message
+                });
+                formStatus.textContent = 'RSVP shared using your chosen app.';
+                return;
+            } catch (error) {
+                if (error.name === 'AbortError') return;
+            }
+        }
+        try {
+            await navigator.clipboard.writeText(message);
+            formStatus.textContent = 'RSVP copied. Paste it into a message to the couple.';
+        } catch {
+            copyBox.hidden = false;
+            copyBox.value = message;
+            copyBox.select();
+            formStatus.textContent = 'Select and copy your RSVP below, then send it to the couple.';
+        }
+    });
+}
 
 const wishDialog = find('#wish-dialog');
 const wishText = find('#wish-text');
@@ -838,6 +846,8 @@ const wishStatus = find('#wish-status');
 const butterfly = find('#butterfly');
 const wishNote = find('#wish-note');
 const wishPuff = find('#wish-puff');
+const wishButton = find('#wish');
+const wishForm = find('#wish-form');
 const blessingQuotes = [
     '“May you keep choosing each other, every single day.”',
     '“Two souls, one garden, endless seasons of joy.”',
@@ -871,7 +881,7 @@ function celebrateBlessing() {
             wishPuff.append(p);
         }
     }
-    if (!motionIsOff()) {
+    if (butterfly && !motionIsOff()) {
         butterfly.hidden = true;
         requestAnimationFrame(() => {
             requestAnimationFrame(() => {
@@ -880,36 +890,40 @@ function celebrateBlessing() {
         });
     }
 }
-if (host) find('#wish-action').textContent = 'Continue to WhatsApp';
-find('#wish').addEventListener('click', () => wishDialog.showModal());
-find('#close-wish').addEventListener('click', () => wishDialog.close());
-wishText.addEventListener('input', () => {
-    wishText.setCustomValidity('');
-    wishStatus.textContent = '';
-});
-butterfly.addEventListener('animationend', event => {
-    if (event.target === butterfly) butterfly.hidden = true;
-});
-find('#wish-form').addEventListener('submit', async event => {
-    event.preventDefault();
-    const message = wishText.value.trim();
-    if (!message) {
-        wishText.setCustomValidity('Please write a blessing.');
-        wishText.reportValidity();
-        return;
+if (wishDialog && wishText && wishStatus && wishButton && wishForm) {
+    if (host) find('#wish-action').textContent = 'Continue to WhatsApp';
+    wishButton.addEventListener('click', () => wishDialog.showModal());
+    find('#close-wish').addEventListener('click', () => wishDialog.close());
+    wishText.addEventListener('input', () => {
+        wishText.setCustomValidity('');
+        wishStatus.textContent = '';
+    });
+    if (butterfly) {
+        butterfly.addEventListener('animationend', event => {
+            if (event.target === butterfly) butterfly.hidden = true;
+        });
     }
-    if (host) {
-        celebrateBlessing();
-        setTimeout(() => goToWhatsApp(message), 600);
-        return;
-    }
-    try {
-        await navigator.clipboard.writeText(message);
-        wishDialog.close();
-        find('#wish').childNodes[1].textContent = ' Blessing sent';
-        celebrateBlessing();
-    } catch {
-        wishText.select();
-        wishStatus.textContent = 'Your blessing is selected. Copy it to share with the couple.';
-    }
-});
+    wishForm.addEventListener('submit', async event => {
+        event.preventDefault();
+        const message = wishText.value.trim();
+        if (!message) {
+            wishText.setCustomValidity('Please write a blessing.');
+            wishText.reportValidity();
+            return;
+        }
+        if (host) {
+            celebrateBlessing();
+            setTimeout(() => goToWhatsApp(message), 600);
+            return;
+        }
+        try {
+            await navigator.clipboard.writeText(message);
+            wishDialog.close();
+            wishButton.childNodes[1].textContent = ' Blessing sent';
+            celebrateBlessing();
+        } catch {
+            wishText.select();
+            wishStatus.textContent = 'Your blessing is selected. Copy it to share with the couple.';
+        }
+    });
+}

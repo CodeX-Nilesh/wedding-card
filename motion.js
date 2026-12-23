@@ -40,9 +40,9 @@ const revealPlan = [
     ['.event', 'frame'],
     ['.event .art-stage', 'art'],
     ['.event h3', 'write'],
-    ['.event .event-subtitle, .event .dress-label', 'track'],
+    ['.event .event-subtitle', 'track'],
     ['.event time > *', 'rise'],
-    ['.event .event-venue, .event .event-address, .event .dress', 'blur'],
+    ['.event .event-venue, .event .event-address', 'blur'],
     ['.event .map', 'pop'],
     ['.countdown .clock', 'zoom'],
     ['.countdown .clock > span', 'flip'],
@@ -111,9 +111,8 @@ if ('IntersectionObserver' in window) {
     }, {
         rootMargin: '60px'
     });
-    [film, find('.blessing'), find('.save-date'), find('.functions'), find('.countdown'), find('.gallery'), find('.rsvp'), find('.farewell'), ...document.querySelectorAll('.event')].forEach(scene => {
-        if (scene) ambient.observe(scene);
-    });
+    const ambientScenes = [film, find('.blessing'), find('.save-date'), find('.functions'), find('.countdown'), find('.gallery'), find('.rsvp'), find('.farewell'), ...document.querySelectorAll('.event')].filter(Boolean);
+    ambientScenes.forEach(scene => ambient.observe(scene));
 
     // A gentle parallax: the chandeliers hang back a little as the invitation scrolls past them.
     const jhumars = find('.blessing .jhumars');
@@ -130,8 +129,32 @@ if ('IntersectionObserver' in window) {
     }, {
         passive: true
     });
+
+    window.__syncScrollEffects = () => {
+        if (jhumars && !motionIsOff()) parallax();
+        const vh = window.innerHeight || document.documentElement.clientHeight;
+        for (const scene of ambientScenes) {
+            const r = scene.getBoundingClientRect();
+            const inView = r.bottom >= -60 && r.top <= vh + 60;
+            scene.classList.toggle('in-view', inView);
+        }
+        if (motionIsOff()) return;
+        const incoming = [];
+        revealNodes.forEach(node => {
+            const r = node.getBoundingClientRect();
+            if (r.top > vh + 40) {
+                if (node.classList.contains('revealing')) resetReveal(node);
+            } else if (r.bottom > 0 && r.top <= vh * 0.94 && !node.classList.contains('revealing')) {
+                incoming.push({ node, top: r.top, left: r.left });
+            }
+        });
+        if (incoming.length) {
+            incoming.sort((a, b) => a.top - b.top || a.left - b.left);
+            incoming.forEach((item, index) => playReveal(item.node, Math.min(index, 6) * 110));
+        }
+    };
 } else {
-    [film, find('.blessing'), find('.save-date'), find('.functions'), find('.gallery'), find('.farewell'), ...document.querySelectorAll('.event')].forEach(scene => scene ? .classList.add('in-view'));
+    [film, find('.blessing'), find('.save-date'), find('.functions'), find('.gallery'), find('.farewell'), ...document.querySelectorAll('.event')].forEach(scene => scene?.classList.add('in-view'));
 }
 
 function refreshMotionControls() {
@@ -148,7 +171,7 @@ function refreshMotionControls() {
 function refreshMotion() {
     if (motionIsOff()) {
         document.querySelectorAll('.revealing').forEach(node => node.classList.remove('revealing'));
-        butterfly.hidden = true;
+        if (butterfly) butterfly.hidden = true;
         [...countdownValues, photo].forEach(node => node.getAnimations().forEach(animation => animation.cancel()));
     }
     refreshMotionControls();
@@ -164,3 +187,143 @@ document.addEventListener('visibilitychange', () => {
 film.addEventListener('invitation:opened', refreshMotionControls);
 film.addEventListener('invitation:closed', refreshMotionControls);
 refreshMotion();
+
+/* Slow-motion Auto-Scroll (ON / OFF) */
+const autoScrollToggle = find('#auto-scroll-toggle');
+if (autoScrollToggle) {
+    const AUTO_SCROLL_PX_PER_SEC = 42;
+    const AUTO_SCROLL_OPEN_DELAY_MS = 1500;
+    let autoScrollEnabled = true;
+    let autoScrolling = false;
+    let autoScrollRaf = 0;
+    let autoScrollDelayTimer = 0;
+    let lastTick = 0;
+    let virtualY = 0;
+
+    function updateAutoScrollUI() {
+        const active = autoScrollEnabled || autoScrolling;
+        autoScrollToggle.setAttribute('aria-pressed', String(active));
+        autoScrollToggle.setAttribute('aria-label', active ? 'Auto-scroll ON' : 'Auto-scroll OFF');
+        autoScrollToggle.classList.toggle('is-on', active);
+        const stateNode = autoScrollToggle.querySelector('b');
+        if (stateNode) stateNode.textContent = active ? 'ON' : 'OFF';
+    }
+
+    function cancelAutoScrollLoop() {
+        if (autoScrollDelayTimer) {
+            clearTimeout(autoScrollDelayTimer);
+            autoScrollDelayTimer = 0;
+        }
+        if (autoScrollRaf) {
+            cancelAnimationFrame(autoScrollRaf);
+            autoScrollRaf = 0;
+        }
+        autoScrolling = false;
+        lastTick = 0;
+    }
+
+    function stopAutoScroll() {
+        if (!autoScrollEnabled && !autoScrolling && !autoScrollRaf && !autoScrollDelayTimer) return;
+        autoScrollEnabled = false;
+        cancelAutoScrollLoop();
+        updateAutoScrollUI();
+    }
+
+    function stepAutoScroll(now) {
+        if (!autoScrolling) return;
+        const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        if (maxScroll <= 0 || window.scrollY >= maxScroll - 2) {
+            stopAutoScroll();
+            return;
+        }
+        if (!lastTick) {
+            lastTick = now;
+            virtualY = window.scrollY;
+        }
+        const dt = Math.min(now - lastTick, 64);
+        lastTick = now;
+        virtualY = Math.min(maxScroll, virtualY + (AUTO_SCROLL_PX_PER_SEC * dt) / 1000);
+        window.scrollTo({
+            top: virtualY,
+            behavior: 'instant'
+        });
+        if (window.__syncScrollEffects) window.__syncScrollEffects();
+        if (virtualY >= maxScroll - 1) {
+            stopAutoScroll();
+            return;
+        }
+        autoScrollRaf = requestAnimationFrame(stepAutoScroll);
+    }
+
+    function beginAutoScrollLoop() {
+        if (!autoScrollEnabled || film.dataset.state !== 'open' || document.hidden) return;
+        const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        if (maxScroll <= 0) return;
+        if (window.scrollY >= maxScroll - 2) {
+            window.scrollTo({
+                top: 0,
+                behavior: 'instant'
+            });
+        }
+        autoScrolling = true;
+        lastTick = 0;
+        virtualY = window.scrollY;
+        updateAutoScrollUI();
+        if (window.__syncScrollEffects) window.__syncScrollEffects();
+        autoScrollRaf = requestAnimationFrame(stepAutoScroll);
+    }
+
+    function startAutoScroll(delayMs = 0) {
+        cancelAutoScrollLoop();
+        autoScrollEnabled = true;
+        updateAutoScrollUI();
+        if (delayMs > 0) {
+            autoScrollDelayTimer = setTimeout(() => {
+                autoScrollDelayTimer = 0;
+                beginAutoScrollLoop();
+            }, delayMs);
+        } else {
+            beginAutoScrollLoop();
+        }
+    }
+
+    autoScrollToggle.addEventListener('click', () => {
+        if (autoScrollEnabled || autoScrolling) stopAutoScroll();
+        else startAutoScroll(0);
+    });
+
+    const interruptEvents = ['wheel', 'touchstart'];
+    interruptEvents.forEach(type => {
+        window.addEventListener(type, event => {
+            if (event.target && autoScrollToggle.contains(event.target)) return;
+            if (autoScrollEnabled || autoScrolling || autoScrollDelayTimer) stopAutoScroll();
+        }, {
+            passive: true
+        });
+    });
+
+    window.addEventListener('keydown', event => {
+        if (!autoScrollEnabled && !autoScrolling && !autoScrollDelayTimer) return;
+        const tag = event.target && event.target.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON') return;
+        if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) {
+            stopAutoScroll();
+        }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+            cancelAutoScrollLoop();
+        } else if (autoScrollEnabled && film.dataset.state === 'open') {
+            beginAutoScrollLoop();
+        }
+    });
+    film.addEventListener('invitation:opened', () => {
+        if (autoScrollEnabled) startAutoScroll(AUTO_SCROLL_OPEN_DELAY_MS);
+    });
+    film.addEventListener('invitation:closed', cancelAutoScrollLoop);
+    updateAutoScrollUI();
+    if (film.dataset.state === 'open' && autoScrollEnabled) {
+        startAutoScroll(AUTO_SCROLL_OPEN_DELAY_MS);
+    }
+}

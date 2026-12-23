@@ -464,11 +464,6 @@ a {
     overflow-wrap: anywhere
 }
 
-.event .dress {
-    margin-top: .35rem;
-    color: #7e5645
-}
-
 .map {
     display: inline-flex;
     align-items: center;

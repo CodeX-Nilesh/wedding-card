@@ -474,8 +474,7 @@ h2 {
     margin: 0 auto .8rem
 }
 
-.event .event-weekday,
-.event .dress-label {
+.event .event-weekday {
     font-size: .7rem;
     letter-spacing: .18em;
     text-transform: uppercase;
@@ -502,15 +501,6 @@ h2 {
 .event .event-venue {
     font-weight: bold;
     color: #6d4750
-}
-
-.event .dress-label {
-    margin: .8rem auto .3rem
-}
-
-.event .dress {
-    margin: .18rem auto .65rem;
-    color: #51402e
 }
 
 .map {

@@ -805,7 +805,7 @@ body::before {
 }
 
 .blessing-card::before {
-    border-image: url("assets/decor/family-arch.png?v=4") 804 80 372 80 fill / 66.2cqw 6.5cqw 30.65cqw 6.5cqw stretch round
+    border-image: url("assets/decor/family-arch.webp?v=4") 804 80 372 80 fill / 66.2cqw 6.5cqw 30.65cqw 6.5cqw stretch round
 }
 
 .blessing-card .invocation {
@@ -1013,7 +1013,7 @@ body::before {
 }
 
 .event::before {
-    border-image: url("assets/decor/ceremony-arch.png?v=4") 424 64 124 64 fill / 35.45cqw 5.3cqw 10.37cqw 5.3cqw stretch round
+    border-image: url("assets/decor/ceremony-arch.webp?v=4") 424 64 124 64 fill / 35.45cqw 5.3cqw 10.37cqw 5.3cqw stretch round
 }
 
 .card-petals {
@@ -1119,8 +1119,7 @@ body::before {
     font-size: clamp(.85rem, 3.9cqw, 1.12rem)
 }
 
-.event .event-info .event-weekday,
-.event .dress-label {
+.event .event-info .event-weekday {
     font-size: clamp(.67rem, 3cqw, .93rem)
 }
 
@@ -1128,8 +1127,7 @@ body::before {
     margin: .3rem auto
 }
 
-.event .event-venue,
-.event .dress {
+.event .event-venue {
     font-size: clamp(1rem, 4.65cqw, 1.38rem)
 }
 
@@ -1723,7 +1721,7 @@ body::before {
     content: "";
     width: 36%;
     aspect-ratio: 253/24;
-    background: url("assets/lettering/flourish.png") center/contain no-repeat;
+    background: url("assets/lettering/flourish.webp") center/contain no-repeat;
     margin: .65rem auto 1rem
 }
 

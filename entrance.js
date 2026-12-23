@@ -101,7 +101,7 @@ function createEntrance(film) {
         if (elapsed >= duration) {
             const finish = done;
             stop();
-            finish ? .();
+            finish?.();
             return;
         }
         request = requestAnimationFrame(step);
